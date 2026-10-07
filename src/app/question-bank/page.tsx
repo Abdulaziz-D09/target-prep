@@ -858,10 +858,14 @@ function QuizView({
         if (isDragging) {
             window.addEventListener('mousemove', handleMouseMove);
             window.addEventListener('mouseup', handleMouseUp);
+            document.addEventListener('mouseleave', handleMouseUp);
+            window.addEventListener('blur', handleMouseUp);
         }
         return () => {
             window.removeEventListener('mousemove', handleMouseMove);
             window.removeEventListener('mouseup', handleMouseUp);
+            document.removeEventListener('mouseleave', handleMouseUp);
+            window.removeEventListener('blur', handleMouseUp);
         };
     }, [isDragging]);
 
@@ -1981,12 +1985,7 @@ export default function QuestionBankPage() {
     const start = async (qs: Question[], l: string) => {
         setIsFetchingQuizData(true);
         try {
-            // Cap to 50 questions max
             let qsToFetch = qs;
-            if (qsToFetch.length > 50) {
-                // Shuffle and pick 50
-                qsToFetch = [...qsToFetch].sort(() => 0.5 - Math.random()).slice(0, 50);
-            }
 
             const idsToFetch = qsToFetch.filter(q => !q.question).map(q => q.id);
             let fetchedQs = [...qsToFetch];

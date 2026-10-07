@@ -213,11 +213,15 @@ export default function TestInterfacePage({ params }: { params: Promise<{ id: st
         if (isDragging) {
             window.addEventListener('mousemove', handleMouseMove);
             window.addEventListener('mouseup', handleMouseUp);
+            document.addEventListener('mouseleave', handleMouseUp);
+            window.addEventListener('blur', handleMouseUp);
         }
 
         return () => {
             window.removeEventListener('mousemove', handleMouseMove);
             window.removeEventListener('mouseup', handleMouseUp);
+            document.removeEventListener('mouseleave', handleMouseUp);
+            window.removeEventListener('blur', handleMouseUp);
         };
     }, [isDragging]);
 

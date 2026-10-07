@@ -18,7 +18,7 @@ const CHAPTER_THEMES: Record<string, { gradient: string; borderColorClass: strin
     washColorClass: 'from-blue-600/10 dark:from-blue-400/20',
     bgBadge: 'bg-blue-600/10 text-blue-700 dark:text-blue-400 border border-blue-600/20 dark:border-blue-400/20',
     textAccent: 'text-blue-700 dark:text-blue-400',
-    cardBg: 'bg-gradient-to-br from-blue-50/50 to-cyan-50/30 dark:from-blue-950/15 dark:to-cyan-950/5 border-blue-100 dark:border-blue-900/30'
+    cardBg: 'bg-gradient-to-br from-blue-50/50 to-cyan-50/30 dark:from-blue-950/15 dark:to-cyan-950/5 border-blue-200 dark:border-white/10'
   },
   'Expression of Ideas': {
     gradient: 'from-indigo-600 to-purple-500',
@@ -28,7 +28,7 @@ const CHAPTER_THEMES: Record<string, { gradient: string; borderColorClass: strin
     washColorClass: 'from-indigo-600/10 dark:from-indigo-400/20',
     bgBadge: 'bg-indigo-600/10 text-indigo-700 dark:text-indigo-400 border border-indigo-600/20 dark:border-indigo-400/20',
     textAccent: 'text-indigo-700 dark:text-indigo-400',
-    cardBg: 'bg-gradient-to-br from-indigo-50/50 to-purple-50/30 dark:from-indigo-950/15 dark:to-purple-950/5 border-indigo-100 dark:border-indigo-900/30'
+    cardBg: 'bg-gradient-to-br from-indigo-50/50 to-purple-50/30 dark:from-indigo-950/15 dark:to-purple-950/5 border-indigo-200 dark:border-white/10'
   },
   'Information and Ideas': {
     gradient: 'from-fuchsia-600 to-rose-500',
@@ -38,7 +38,7 @@ const CHAPTER_THEMES: Record<string, { gradient: string; borderColorClass: strin
     washColorClass: 'from-fuchsia-600/10 dark:from-fuchsia-400/20',
     bgBadge: 'bg-fuchsia-600/10 text-fuchsia-700 dark:text-fuchsia-400 border border-fuchsia-600/20 dark:border-fuchsia-400/20',
     textAccent: 'text-fuchsia-700 dark:text-fuchsia-400',
-    cardBg: 'bg-gradient-to-br from-fuchsia-50/50 to-rose-50/30 dark:from-fuchsia-950/15 dark:to-rose-950/5 border-fuchsia-100 dark:border-fuchsia-900/30'
+    cardBg: 'bg-gradient-to-br from-fuchsia-50/50 to-rose-50/30 dark:from-fuchsia-950/15 dark:to-rose-950/5 border-fuchsia-200 dark:border-white/10'
   },
   'Standard English Conventions': {
     gradient: 'from-rose-600 to-pink-500',
@@ -48,7 +48,7 @@ const CHAPTER_THEMES: Record<string, { gradient: string; borderColorClass: strin
     washColorClass: 'from-rose-600/10 dark:from-rose-400/20',
     bgBadge: 'bg-rose-600/10 text-rose-700 dark:text-rose-400 border border-rose-600/20 dark:border-rose-400/20',
     textAccent: 'text-rose-700 dark:text-rose-400',
-    cardBg: 'bg-gradient-to-br from-rose-50/50 to-pink-50/30 dark:from-rose-950/15 dark:to-pink-950/5 border-rose-100 dark:border-rose-900/30'
+    cardBg: 'bg-gradient-to-br from-rose-50/50 to-pink-50/30 dark:from-rose-950/15 dark:to-pink-950/5 border-rose-200 dark:border-white/10'
   },
   // Math
   'Algebra': {
@@ -59,7 +59,7 @@ const CHAPTER_THEMES: Record<string, { gradient: string; borderColorClass: strin
     washColorClass: 'from-amber-600/10 dark:from-amber-400/20',
     bgBadge: 'bg-amber-600/10 text-amber-700 dark:text-amber-400 border border-amber-600/20 dark:border-amber-400/20',
     textAccent: 'text-amber-700 dark:text-amber-400',
-    cardBg: 'bg-gradient-to-br from-amber-50/50 to-orange-50/30 dark:from-amber-950/15 dark:to-orange-950/5 border-amber-100 dark:border-amber-900/30'
+    cardBg: 'bg-gradient-to-br from-amber-50/50 to-orange-50/30 dark:from-amber-950/15 dark:to-orange-950/5 border-amber-200 dark:border-white/10'
   },
   'Advanced Math': {
     gradient: 'from-orange-600 to-red-500',
@@ -69,7 +69,7 @@ const CHAPTER_THEMES: Record<string, { gradient: string; borderColorClass: strin
     washColorClass: 'from-orange-600/10 dark:from-orange-400/20',
     bgBadge: 'bg-orange-600/10 text-orange-700 dark:text-orange-400 border border-orange-600/20 dark:border-orange-400/20',
     textAccent: 'text-orange-700 dark:text-orange-400',
-    cardBg: 'bg-gradient-to-br from-orange-50/50 to-red-50/30 dark:from-orange-950/15 dark:to-red-950/5 border-orange-100 dark:border-orange-900/30'
+    cardBg: 'bg-gradient-to-br from-orange-50/50 to-red-50/30 dark:from-orange-950/15 dark:to-red-950/5 border-orange-200 dark:border-white/10'
   },
   'Problem-Solving and Data Analysis': {
     gradient: 'from-emerald-600 to-teal-500',
@@ -79,7 +79,7 @@ const CHAPTER_THEMES: Record<string, { gradient: string; borderColorClass: strin
     washColorClass: 'from-emerald-600/10 dark:from-emerald-400/20',
     bgBadge: 'bg-emerald-600/10 text-emerald-700 dark:text-emerald-400 border border-emerald-600/20 dark:border-emerald-400/20',
     textAccent: 'text-emerald-700 dark:text-emerald-400',
-    cardBg: 'bg-gradient-to-br from-emerald-50/50 to-teal-50/30 dark:from-emerald-950/15 dark:to-teal-950/5 border-emerald-100 dark:border-emerald-900/30'
+    cardBg: 'bg-gradient-to-br from-emerald-50/50 to-teal-50/30 dark:from-emerald-950/15 dark:to-teal-950/5 border-emerald-200 dark:border-white/10'
   },
   'Geometry and Trigonometry': {
     gradient: 'from-cyan-600 to-blue-500',
@@ -89,7 +89,7 @@ const CHAPTER_THEMES: Record<string, { gradient: string; borderColorClass: strin
     washColorClass: 'from-cyan-600/10 dark:from-cyan-400/20',
     bgBadge: 'bg-cyan-600/10 text-cyan-700 dark:text-cyan-400 border border-cyan-600/20 dark:border-cyan-400/20',
     textAccent: 'text-cyan-700 dark:text-cyan-400',
-    cardBg: 'bg-gradient-to-br from-cyan-50/50 to-blue-50/30 dark:from-cyan-950/15 dark:to-blue-950/5 border-cyan-100 dark:border-cyan-900/30'
+    cardBg: 'bg-gradient-to-br from-cyan-50/50 to-blue-50/30 dark:from-cyan-950/15 dark:to-blue-950/5 border-cyan-200 dark:border-white/10'
   }
 };
 

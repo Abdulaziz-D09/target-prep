@@ -1,4 +1,6 @@
 'use client';
+import { GuestBanner } from '@/components/GuestAccess';
+import { useRequireAccount } from '@/lib/guestAccess';
 
 import { useState, useEffect, useDeferredValue, useRef } from 'react';
 import Link from 'next/link';
@@ -118,6 +120,7 @@ export default function StudyPlanPage() {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<'lessons' | 'vault'>('lessons');
   const [planState, setPlanState] = useState<'loading' | 'onboarding' | 'placement' | 'test' | 'active'>('loading');
+  const requireAccount = useRequireAccount();
   
   const englishScrollRef = useRef<HTMLDivElement>(null);
   const mathScrollRef = useRef<HTMLDivElement>(null);
@@ -198,12 +201,16 @@ export default function StudyPlanPage() {
   };
 
   const setAndSaveMastered = (topics: string[]) => {
+    if (!requireAccount('study-plan')) return;
     setMasteredTopics(topics);
     localStorage.setItem('targetprep_mastered_topics', JSON.stringify(topics));
     syncStudyPlanToSupabase();
   };
 
-  const handleBuildPlan = () => saveState('placement');
+  const handleBuildPlan = () => {
+    if (!requireAccount('study-plan')) return;
+    saveState('placement');
+  };
   
   const handleSkipTest = () => {
     setAndSaveMastered([
@@ -217,6 +224,7 @@ export default function StudyPlanPage() {
   };
   
   const handleStartTest = () => {
+    if (!requireAccount('study-plan')) return;
     router.push('/practice/test/baseline');
   };
   
@@ -249,6 +257,7 @@ export default function StudyPlanPage() {
       <FloatingPageShapes theme="home" />
 
       <div className="relative z-10 mx-auto max-w-[1320px]">
+        <GuestBanner message="Watch any lesson for free. Create an account to build a study plan around your test date and practise each topic." />
         
         {/* Tabs Header — flush left, same position as hero chip on other pages */}
         <div className="flex mb-6">

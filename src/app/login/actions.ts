@@ -5,8 +5,14 @@ import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
 
+function safeNext(value: FormDataEntryValue | null) {
+  const next = typeof value === 'string' ? value : ''
+  return next.startsWith('/') && !next.startsWith('//') ? next : null
+}
+
 export async function login(formData: FormData) {
   const supabase = await createClient()
+  const next = safeNext(formData.get('next'))
 
   const email = formData.get('email') as string
   const password = formData.get('password') as string
@@ -25,7 +31,7 @@ export async function login(formData: FormData) {
 
   const { data: { user } } = await supabase.auth.getUser()
   const role = user?.user_metadata?.role || 'student'
-  const destination = role === 'teacher' ? '/teacher' : '/dashboard'
+  const destination = next || (role === 'teacher' ? '/teacher' : '/dashboard')
 
   revalidatePath('/', 'layout')
   redirect(destination)
@@ -189,10 +195,12 @@ export async function signInWithGoogle(formData?: FormData) {
   let callbackUrl = `${origin}/auth/callback`
   
   if (formData) {
+    const params = new URLSearchParams()
     const role = formData.get('role') as string
-    if (role) {
-      callbackUrl += `?role=${role}`
-    }
+    if (role) params.set('role', role)
+    const next = safeNext(formData.get('next'))
+    if (next) params.set('next', next)
+    if (params.toString()) callbackUrl += `?${params.toString()}`
   }
 
   const { data, error } = await supabase.auth.signInWithOAuth({

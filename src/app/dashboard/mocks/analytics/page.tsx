@@ -1,4 +1,6 @@
 'use client';
+import { GuestLock } from '@/components/GuestAccess';
+import { BarChart2 as BarChart2Lock } from 'lucide-react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Sparkles, Trophy, Calendar, Target, Activity, Calculator, BookOpen, ArrowUpRight, FileText } from 'lucide-react';
 import {
@@ -12,7 +14,7 @@ import { useClassroomStore } from '@/store/classroomStore';
 import { useMemo, useState, useEffect } from 'react';
 import Link from 'next/link';
 
-export default function StudentMocksAnalyticsPage() {
+function StudentMocksAnalyticsPageContent() {
     const shouldReduceMotion = useReducedMotion();
     const mockResults = useClassroomStore(state => state.mockResults);
     const mockSessions = useClassroomStore(state => state.mockSessions);
@@ -184,5 +186,17 @@ export default function StudentMocksAnalyticsPage() {
                 )}
             </motion.div>
         </div>
+    );
+}
+
+export default function StudentMocksAnalyticsPage() {
+    return (
+        <GuestLock
+            icon={BarChart2Lock}
+            title="Mock analytics need an account"
+            description="Create an account or sign in to see how your mock scores change over time."
+        >
+            <StudentMocksAnalyticsPageContent />
+        </GuestLock>
     );
 }

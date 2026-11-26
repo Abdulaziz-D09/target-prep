@@ -1,4 +1,6 @@
 'use client';
+import { GuestLock } from '@/components/GuestAccess';
+import { BookOpen as BookOpenLock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { Sparkles, Calendar, Clock, Trophy, ArrowRight, BarChart2 } from 'lucide-react';
 import {
@@ -13,7 +15,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
-export default function StudentMocksHistoryPage() {
+function StudentMocksHistoryPageContent() {
     const [isClient, setIsClient] = useState(false);
     const mockResults = useClassroomStore(state => state.mockResults);
     const mockSessions = useClassroomStore(state => state.mockSessions);
@@ -128,5 +130,17 @@ export default function StudentMocksHistoryPage() {
                 </motion.div>
             </motion.div>
         </div>
+    );
+}
+
+export default function StudentMocksHistoryPage() {
+    return (
+        <GuestLock
+            icon={BookOpenLock}
+            title="Mock history needs an account"
+            description="Your past mock results are saved to your account. Create one or sign in to see them."
+        >
+            <StudentMocksHistoryPageContent />
+        </GuestLock>
     );
 }

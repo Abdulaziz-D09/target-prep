@@ -1,4 +1,6 @@
 'use client';
+import { GuestLock } from '@/components/GuestAccess';
+import { BarChart2 as BarChart2Lock } from 'lucide-react';
 
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -61,7 +63,7 @@ function SkillBar({ label, correct, total, color }: { label: string; correct: nu
   );
 }
 
-export default function ReviewPage() {
+function ReviewPageContent() {
   const searchParams = useSearchParams();
   const testIdParam = searchParams.get('testId');
   const dateParam = searchParams.get('date');
@@ -464,4 +466,16 @@ export default function ReviewPage() {
       )}
     </div>
   );
+}
+
+export default function ReviewPage() {
+    return (
+        <GuestLock
+            icon={BarChart2Lock}
+            title="Test reviews need an account"
+            description="Create a free account to keep your finished tests and go back through every question with explanations."
+        >
+            <ReviewPageContent />
+        </GuestLock>
+    );
 }

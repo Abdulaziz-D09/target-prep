@@ -1,4 +1,5 @@
 'use client';
+import { GuestBanner } from '@/components/GuestAccess';
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
@@ -299,6 +300,7 @@ export default function HomePage() {
         animate={shouldReduceMotion ? undefined : 'visible'}
         variants={pageRevealVariants}
       >
+        <GuestBanner message="Create a free account to take full practice tests, save your progress, and join your teacher's class." />
         <motion.section
           className="site-hero-shell site-hero--home relative overflow-hidden rounded-[36px] px-6 py-8 sm:px-8 lg:px-10"
           variants={sectionRevealVariants}

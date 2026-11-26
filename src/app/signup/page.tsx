@@ -8,9 +8,10 @@ import Link from 'next/link'
 export default function SignupPage({
   searchParams,
 }: {
-  searchParams: Promise<{ message?: string }>
+  searchParams: Promise<{ message?: string; next?: string }>
 }) {
   const unwrappedParams = use(searchParams)
+  const next = unwrappedParams?.next?.startsWith('/') && !unwrappedParams.next.startsWith('//') ? unwrappedParams.next : ''
   const [accountType, setAccountType] = useState<'student' | 'teacher'>('student')
   const [errorMsg, setErrorMsg] = useState<string>(unwrappedParams?.message || '')
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -115,6 +116,7 @@ export default function SignupPage({
 
             <form onSubmit={handleSubmit} className="space-y-3">
               <input type="hidden" name="role" value={accountType} />
+              {next && <input type="hidden" name="next" value={next} />}
               
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
@@ -222,8 +224,13 @@ export default function SignupPage({
 
             <p className="mt-6 text-center text-sm text-slate-400">
               Already have an account?{' '}
-              <Link href="/login" className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
+              <Link href={next ? `/login?next=${encodeURIComponent(next)}` : '/login'} className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
                 Log In
+              </Link>
+            </p>
+            <p className="mt-3 text-center text-sm">
+              <Link href={next || '/dashboard'} className="text-slate-400 hover:text-white underline-offset-4 hover:underline transition-colors">
+                Continue without an account
               </Link>
             </p>
 

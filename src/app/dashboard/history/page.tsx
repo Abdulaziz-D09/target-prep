@@ -1,4 +1,6 @@
 'use client';
+import { GuestLock } from '@/components/GuestAccess';
+import { BookOpen as BookOpenLock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useClassroomStore } from '@/store/classroomStore';
 import { createClient } from '@/lib/supabase/client';
@@ -8,7 +10,7 @@ import { BookOpen, CheckCircle, XCircle, Clock, ArrowLeft, Activity } from 'luci
 import Link from 'next/link';
 import { LatexRenderer } from '@/components/LatexRenderer';
 
-export default function StudentHistoryPage() {
+function StudentHistoryPageContent() {
     const questionHistory = useClassroomStore(state => state.questionHistory);
     const mockResults = useClassroomStore(state => state.mockResults);
     const syncWithSupabase = useClassroomStore(state => state.syncWithSupabase);
@@ -141,5 +143,17 @@ export default function StudentHistoryPage() {
                 </div>
             </motion.div>
         </div>
+    );
+}
+
+export default function StudentHistoryPage() {
+    return (
+        <GuestLock
+            icon={BookOpenLock}
+            title="Your history needs an account"
+            description="Create a free account and every test, mock and question you answer is saved here."
+        >
+            <StudentHistoryPageContent />
+        </GuestLock>
     );
 }

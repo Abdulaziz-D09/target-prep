@@ -2,17 +2,18 @@
 import { usePathname, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Home, FileText, BarChart2, BookOpen, Menu, X, LayoutGrid, SunMedium, Moon, CircleUserRound, GraduationCap, ClipboardList, Map, Rocket, LogOut, Settings, Plus } from 'lucide-react';
+import { Home, FileText, BarChart2, BookOpen, Menu, X, LayoutGrid, SunMedium, Moon, CircleUserRound, GraduationCap, ClipboardList, Map, Rocket, LogOut, Settings, Plus, Lock } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent } from 'react';
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'framer-motion';
 import { itemRevealVariants, siteEase } from '@/components/SiteMotion';
 import { applySiteTone, readSiteTone, subscribeToSiteTone, syncDocumentTone, type SiteTone } from '@/lib/siteTone';
 import { createClient } from '@/lib/supabase/client';
 import { signOut } from '@/app/login/actions';
+import { useIsGuest } from '@/lib/guestAccess';
 
 const MotionLink = motion(Link);
 
-type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; badge?: string };
+type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string }>; badge?: string; needsAccount?: boolean };
 
 const studentNavItems: NavItem[] = [
     { href: '/dashboard', label: 'Home', icon: Home },
@@ -20,14 +21,14 @@ const studentNavItems: NavItem[] = [
     { href: '/practice', label: 'Practice Tests', icon: FileText },
 
     { href: '/question-bank', label: 'Question Bank', icon: LayoutGrid },
-    { href: '/classroom', label: 'Classroom', icon: GraduationCap },
-    { href: '/progress', label: 'Progress', icon: BarChart2 },
+    { href: '/classroom', label: 'Classroom', icon: GraduationCap, needsAccount: true },
+    { href: '/progress', label: 'Progress', icon: BarChart2, needsAccount: true },
 ];
 
 const studentMockNavItems: NavItem[] = [
-    { href: '/dashboard/mocks', label: 'Active Mocks', icon: FileText },
-    { href: '/dashboard/mocks/history', label: 'Mock History', icon: BookOpen },
-    { href: '/dashboard/mocks/analytics', label: 'Analytics', icon: BarChart2 },
+    { href: '/dashboard/mocks', label: 'Active Mocks', icon: FileText, needsAccount: true },
+    { href: '/dashboard/mocks/history', label: 'Mock History', icon: BookOpen, needsAccount: true },
+    { href: '/dashboard/mocks/analytics', label: 'Analytics', icon: BarChart2, needsAccount: true },
 ];
 
 const teacherNavItems: NavItem[] = [
@@ -69,11 +70,13 @@ export default function Sidebar() {
     const [isSaving, setIsSaving] = useState(false);
     const siteTone = useSyncExternalStore<SiteTone>(subscribeToSiteTone, readSiteTone, () => 'dark');
     const shouldReduceMotion = useReducedMotion();
+    const isGuest = useIsGuest();
 
     useEffect(() => {
         const supabase = createClient();
-        supabase.auth.getUser().then(({ data }) => {
-            setUser(data?.user);
+        supabase.auth.getSession().then(({ data: { session } }) => {
+            const data = { user: session?.user ?? null };
+            setUser(data.user);
             if (data?.user) {
                 const metadata = data.user.user_metadata;
                 setProfileForm({
@@ -286,6 +289,9 @@ export default function Sidebar() {
                                         <div className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent opacity-70" />
                                     )}
                                 </motion.span>
+                                {isGuest && item.needsAccount && (
+                                    <Lock className={`ml-auto relative z-10 h-3.5 w-3.5 ${isLightTone ? 'text-slate-400' : 'text-slate-500'}`} aria-label="Needs an account" />
+                                )}
                                 {item.badge && (
                                     <span className={`ml-auto relative z-10 rounded-full px-2 py-0.5 text-[9px] font-black uppercase tracking-widest ${
                                         isLightTone 
@@ -344,6 +350,26 @@ export default function Sidebar() {
                     </button>
                 </div>
 
+                {isGuest ? (
+                    <div className={`rounded-2xl border p-3 ${isLightTone ? 'border-slate-200 bg-white/70' : 'border-white/10 bg-white/[0.03]'}`}>
+                        <p className={`text-[13px] font-bold tracking-tight ${isLightTone ? 'text-slate-800' : 'text-slate-100'}`}>You&apos;re browsing as a guest</p>
+                        <p className={`mt-0.5 text-[12px] leading-snug ${isLightTone ? 'text-slate-500' : 'text-slate-400'}`}>Create a free account to save your progress and unlock everything.</p>
+                        <div className="mt-3 grid grid-cols-2 gap-2">
+                            <Link
+                                href={`/login?next=${encodeURIComponent(pathname)}`}
+                                className={`inline-flex items-center justify-center rounded-xl border py-2 text-[13px] font-bold transition ${isLightTone ? 'border-slate-200 text-slate-700 hover:bg-slate-50' : 'border-white/10 text-slate-200 hover:bg-white/5'}`}
+                            >
+                                Sign in
+                            </Link>
+                            <Link
+                                href={`/signup?next=${encodeURIComponent(pathname)}`}
+                                className="inline-flex items-center justify-center rounded-xl bg-[linear-gradient(135deg,#1b4cb3,#2563eb)] py-2 text-[13px] font-bold text-white transition hover:brightness-110"
+                            >
+                                Create account
+                            </Link>
+                        </div>
+                    </div>
+                ) : (
                 <button
                     onClick={() => setIsSettingsOpen(true)}
                     className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 border text-left ${
@@ -369,6 +395,7 @@ export default function Sidebar() {
                         </span>
                     </div>
                 </button>
+                )}
             </div>
         </div>
     );

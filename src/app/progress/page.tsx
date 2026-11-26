@@ -1,4 +1,6 @@
 'use client';
+import { GuestLock } from '@/components/GuestAccess';
+import { BarChart2 as BarChart2Lock } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -15,7 +17,7 @@ import { ProgressChart } from '@/components/ProgressChart';
 
 // Legacy storage logic moved completely to testStore's syncWithSupabase
 
-export default function ProgressPage() {
+function ProgressPageContent() {
     const shouldReduceMotion = useReducedMotion();
     const completedTests = useTestStore((state) => state.completedTests);
     const syncWithSupabase = useTestStore(state => state.syncWithSupabase);
@@ -222,5 +224,17 @@ export default function ProgressPage() {
                 )}
             </motion.div>
         </div>
+    );
+}
+
+export default function ProgressPage() {
+    return (
+        <GuestLock
+            icon={BarChart2Lock}
+            title="Track your progress with an account"
+            description="Create a free account to save every practice test, see how your scores change, and review the questions you missed."
+        >
+            <ProgressPageContent />
+        </GuestLock>
     );
 }

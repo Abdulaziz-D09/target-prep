@@ -4,6 +4,7 @@ import SidebarWrapper from "@/components/SidebarWrapper";
 import SiteAtmosphereWrapper from "@/components/SiteAtmosphereWrapper";
 import RouteTransition from "@/components/RouteTransition";
 import SupabaseSyncProvider from "@/components/SupabaseSyncProvider";
+import { GuestAccessSync, GuestPromptModal } from "@/components/GuestAccess";
 import { Suspense } from "react";
 
 export const metadata: Metadata = {
@@ -56,6 +57,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="flex h-screen overflow-hidden bg-[var(--site-shell-bg)] transition-colors duration-300">
         <SiteAtmosphereWrapper />
         <SupabaseSyncProvider />
+        <GuestAccessSync />
+        <GuestPromptModal />
         <SidebarWrapper />
         <main className="relative flex-1 flex flex-col overflow-y-auto">
           <Suspense fallback={null}>

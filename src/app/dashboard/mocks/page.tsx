@@ -1,4 +1,6 @@
 'use client';
+import { GuestLock } from '@/components/GuestAccess';
+import { FileText as FileTextLock } from 'lucide-react';
 import { useState, useEffect, useRef, KeyboardEvent, ClipboardEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Sparkles, Calendar, MapPin, Users, Play, X, KeyRound, AlertCircle, CheckCircle } from 'lucide-react';
@@ -13,7 +15,7 @@ import {
     pageRevealVariants 
 } from '@/components/SiteMotion';
 
-export default function StudentMocksPage() {
+function StudentMocksPageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const mockSessions = useClassroomStore(state => state.mockSessions);
@@ -322,5 +324,17 @@ export default function StudentMocksPage() {
             </motion.div>
             </motion.div>
         </div>
+    );
+}
+
+export default function StudentMocksPage() {
+    return (
+        <GuestLock
+            icon={FileTextLock}
+            title="Mock exams need an account"
+            description="Your teacher runs mock exams for the class. Create an account or sign in, then use the code they give you to join."
+        >
+            <StudentMocksPageContent />
+        </GuestLock>
     );
 }

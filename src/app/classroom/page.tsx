@@ -1,4 +1,6 @@
 'use client';
+import { GuestLock } from '@/components/GuestAccess';
+import { GraduationCap as GraduationCapLock } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -56,7 +58,7 @@ function initials(name: string) {
     return name.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase();
 }
 
-export default function ClassroomPage() {
+function ClassroomPageContent() {
     const shouldReduceMotion = useReducedMotion();
     const [isJoinModalOpen, setIsJoinModalOpen] = useState(false);
     const [viewMembersClassroomId, setViewMembersClassroomId] = useState<string | null>(null);
@@ -646,5 +648,17 @@ export default function ClassroomPage() {
                 )}
             </AnimatePresence>
         </div>
+    );
+}
+
+export default function ClassroomPage() {
+    return (
+        <GuestLock
+            icon={GraduationCapLock}
+            title="Join your class with an account"
+            description="Classes, assignments and feedback from your teacher are tied to your account. Create one, then enter the class code your teacher gives you."
+        >
+            <ClassroomPageContent />
+        </GuestLock>
     );
 }

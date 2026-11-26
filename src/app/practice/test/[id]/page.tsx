@@ -3,6 +3,7 @@ import { useEffect, useState, use, useMemo, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { X, Clock, ArrowLeft, ArrowRight, Check, CheckCircle, Coffee, Trophy, Flag, BookOpen, ChevronDown, ChevronUp, Highlighter, Maximize2, MoreHorizontal, ArrowLeftCircle, Bookmark, LayoutGrid, FileText, Calculator, Home, BarChart3, LogOut, AlertCircle } from 'lucide-react';
 import { useTestStore, Highlight } from '@/store/testStore';
+import { useIsGuest, useRequireAccount } from '@/lib/guestAccess';
 import { useClassroomStore } from '@/store/classroomStore';
 import { resolvePracticeTest } from '@/lib/practiceCatalog';
 import { HighlightableText } from '@/components/HighlightableText';
@@ -101,6 +102,17 @@ export default function TestInterfacePage({ params }: { params: Promise<{ id: st
         defaultHighlightColor, setDefaultHighlightColor,
         nextQuestion, prevQuestion, setTimeRemaining, goToModule, endTest, resetTest
     } = useTestStore();
+
+    // Guests can try the first question; moving past it asks them to create an account.
+    const isGuest = useIsGuest() === true;
+    const requireAccount = useRequireAccount();
+    useEffect(() => {
+        if (!isGuest) return;
+        if (currentQuestionIndex > 0 || currentModuleIndex > 0 || currentSectionIndex > 0) {
+            useTestStore.setState({ currentQuestionIndex: 0, currentModuleIndex: 0, currentSectionIndex: 0 });
+            requireAccount(mockId ? 'mock' : 'test');
+        }
+    }, [isGuest, currentQuestionIndex, currentModuleIndex, currentSectionIndex, requireAccount, mockId]);
 
     const [transitionState, setTransitionState] = useState<'none' | 'englishIntro' | 'moduleEnd' | 'break' | 'mathIntro'>('none');
     const [breakTimeRemaining, setBreakTimeRemaining] = useState(600); // 10 minutes
@@ -464,6 +476,10 @@ export default function TestInterfacePage({ params }: { params: Promise<{ id: st
     };
 
     const handleNext = () => {
+        if (isGuest) {
+            requireAccount(mockId ? 'mock' : 'test');
+            return;
+        }
         if (showCheckWork) {
             let unanswered = 0;
             for (let i = 0; i < totalQuestions; i++) {
@@ -1589,6 +1605,7 @@ export default function TestInterfacePage({ params }: { params: Promise<{ id: st
                                             <button
                                                 key={idx}
                                                 onClick={() => {
+                                                    if (isGuest && idx !== 0) { requireAccount(mockId ? 'mock' : 'test'); return; }
                                                     useTestStore.setState({ currentQuestionIndex: idx });
                                                     setShowCheckWork(false);
                                                 }}
@@ -1706,6 +1723,7 @@ export default function TestInterfacePage({ params }: { params: Promise<{ id: st
                                         <button
                                             key={idx}
                                             onClick={() => {
+                                                if (isGuest && idx !== 0) { setIsNavPanelOpen(false); requireAccount(mockId ? 'mock' : 'test'); return; }
                                                 useTestStore.setState({ currentQuestionIndex: idx });
                                                 setIsNavPanelOpen(false);
                                             }}

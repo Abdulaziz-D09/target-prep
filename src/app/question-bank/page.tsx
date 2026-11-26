@@ -15,6 +15,8 @@ import { useRouter } from 'next/navigation';
 import DesmosCalculator from '@/components/DesmosCalculator';
 import { ReferenceSheet } from '@/components/ReferenceSheet';
 import { createClient } from '@/lib/supabase/client';
+import { useIsGuest, useRequireAccount } from '@/lib/guestAccess';
+import { GuestBanner } from '@/components/GuestAccess';
 import {
     FloatingPageShapes,
     itemRevealVariants,
@@ -459,6 +461,7 @@ function BrowseView({ onStartQuiz, reviewedIds, qbStats, allEnglishQuestions, al
                 animate={shouldReduceMotion ? undefined : 'visible'}
                 variants={pageRevealVariants}
             >
+                <GuestBanner message="Pick any set and try one question for free. Create an account to use the whole question bank and save what you solve." />
                 <motion.section className="site-hero-shell site-hero--question-bank relative mb-7 overflow-hidden rounded-[36px] px-6 py-8 sm:px-8 lg:px-10" variants={sectionRevealVariants}>
                     <div className="absolute -left-8 top-8 h-40 w-40 rounded-full bg-sky-300/8 blur-3xl" />
                     <div className="absolute bottom-0 right-0 h-44 w-44 translate-x-8 translate-y-8 rounded-full bg-rose-300/12 blur-3xl" />
@@ -793,6 +796,9 @@ function QuizView({
     onUpdateStat: (questionId: string, status: 'correct' | 'incorrect', timeSpentSeconds: number) => void;
     allQuestionBankQuestions: Question[];
 }) {
+    // Guests get one free question; checking another or moving on asks for an account.
+    const isGuest = useIsGuest() === true;
+    const requireAccount = useRequireAccount();
     const [idx, setIdx] = useState(0);
     const [sel, setSel] = useState<number | null>(null);
     const [showExp, setShowExp] = useState(false);
@@ -886,6 +892,11 @@ function QuizView({
     }, [isMathQuestion]);
 
     const load = (i: number) => {
+        if (isGuest && i !== idx) {
+            setShowNav(false);
+            requireAccount('question-bank');
+            return;
+        }
         setIdx(i);
         setSel(resolvedQuestions[i] && isMultipleChoiceQuestion(questions[i]) ? (questions[i]?.answer ?? null) : null);
         setShowExp(false);
@@ -920,6 +931,15 @@ function QuizView({
 
     const handleCheck = () => {
         if (isChecked) return;
+        if (isGuest) {
+            const previewKey = 'targetprep_guest_qb_preview';
+            const used = window.sessionStorage.getItem(previewKey);
+            if (used && used !== q.id) {
+                requireAccount('question-bank');
+                return;
+            }
+            window.sessionStorage.setItem(previewKey, q.id);
+        }
 
         if (isNumericQuestion(q)) {
             const response = cleanNumericInput(currentNumericResponse);
@@ -971,6 +991,10 @@ function QuizView({
     };
 
     const next = () => {
+        if (isGuest) {
+            requireAccount('question-bank');
+            return;
+        }
         if (idx < questions.length - 1) { load(idx + 1); rightPanelRef.current?.scrollTo({ top: 0, behavior: 'smooth' }); }
         else {
             let c = 0, w = 0, s = 0;

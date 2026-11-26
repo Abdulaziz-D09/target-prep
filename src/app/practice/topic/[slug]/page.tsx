@@ -1,4 +1,7 @@
 'use client';
+import { GuestLock } from '@/components/GuestAccess';
+import { isGuestNow } from '@/lib/guestAccess';
+import { Target } from 'lucide-react';
 
 import { useState, useEffect, use, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -17,7 +20,7 @@ type Question = {
     explanation: string;
 };
 
-export default function TopicPracticePage({ params }: { params: Promise<{ slug: string }> }) {
+function TopicPracticeContent({ params }: { params: Promise<{ slug: string }> }) {
     const router = useRouter();
     const searchParams = useSearchParams();
     
@@ -37,6 +40,7 @@ export default function TopicPracticePage({ params }: { params: Promise<{ slug: 
 
     useEffect(() => {
         async function loadQuestions() {
+            if (isGuestNow()) return; // guests see the sign-up panel; don't spend an AI call on them
             try {
                 const res = await fetch('/api/generate-topic-practice', {
                     method: 'POST',
@@ -406,5 +410,17 @@ export default function TopicPracticePage({ params }: { params: Promise<{ slug: 
                 </button>
             </footer>
         </div>
+    );
+}
+
+export default function TopicPracticePage(props: { params: Promise<{ slug: string }> }) {
+    return (
+        <GuestLock
+            icon={Target}
+            title="Topic practice needs an account"
+            description="Create a free account to get practice questions for any skill, with explanations, and keep your results."
+        >
+            <TopicPracticeContent {...props} />
+        </GuestLock>
     );
 }

@@ -6,9 +6,10 @@ import { SubmitButton } from './SubmitButton'
 export default async function LoginPage({
   searchParams,
 }: {
-  searchParams: Promise<{ message?: string }>
+  searchParams: Promise<{ message?: string; next?: string }>
 }) {
   const unwrappedParams = await searchParams
+  const next = unwrappedParams?.next?.startsWith('/') && !unwrappedParams.next.startsWith('//') ? unwrappedParams.next : ''
   return (
     <div className="min-h-screen w-full flex bg-[#121826] text-white overflow-hidden relative selection:bg-indigo-500/30">
       
@@ -66,6 +67,7 @@ export default async function LoginPage({
             )}
 
             <form action={login} className="space-y-3">
+              {next && <input type="hidden" name="next" value={next} />}
               <div className="space-y-1.5">
                 <label className="text-sm font-medium text-slate-300 ml-1">Email Address</label>
                 <div className="relative">
@@ -112,6 +114,7 @@ export default async function LoginPage({
             </div>
 
             <form action={signInWithGoogle}>
+              {next && <input type="hidden" name="next" value={next} />}
               <button
                 type="submit"
                 className="w-full bg-white text-slate-900 font-bold rounded-xl px-4 py-3 shadow-lg hover:bg-slate-100 transition-all flex items-center justify-center gap-3 hover:-translate-y-0.5 active:translate-y-0"
@@ -130,8 +133,13 @@ export default async function LoginPage({
 
             <p className="mt-6 text-center text-sm text-slate-400">
               New account?{' '}
-              <Link href="/signup" className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
+              <Link href={next ? `/signup?next=${encodeURIComponent(next)}` : '/signup'} className="text-indigo-400 hover:text-indigo-300 font-medium transition-colors">
                 Sign Up
+              </Link>
+            </p>
+            <p className="mt-3 text-center text-sm">
+              <Link href={next || '/dashboard'} className="text-slate-400 hover:text-white underline-offset-4 hover:underline transition-colors">
+                Continue without an account
               </Link>
             </p>
 
